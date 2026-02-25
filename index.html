@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>День с Мартином 🐱💖</title>
+<style>
+body{
+margin:0;
+font-family: 'Arial', sans-serif;
+text-align:center;
+background:linear-gradient(to bottom,#ffd6e7,#fffaf5);
+overflow-x:hidden;
+min-height:100vh;
+}
+.level{
+display:none;
+padding:20px;
+animation:fade 1s;
+position:relative;
+}
+.active{display:block;}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+
+button{
+padding:10px 20px;
+margin:10px;
+border:none;
+border-radius:20px;
+background:#ff8fb1;
+color:white;
+cursor:pointer;
+font-size:16px;
+transition:0.2s;
+}
+button:hover{background:#ff6f91;}
+
+img{max-width:280px;border-radius:20px;}
+
+/* Пазл (кликовый режим) */
+#puzzle{
+display:grid;
+grid-template-columns:repeat(2,140px);
+grid-template-rows:repeat(4,70px);
+margin:20px auto;
+gap:2px;
+width:282px;
+border:2px solid #ff8fb1;
+border-radius:10px;
+overflow:hidden;
+}
+.piece{
+width:140px;
+height:70px;
+background-size:280px 280px;
+cursor:pointer;
+border:1px solid white;
+box-sizing:border-box;
+transition:0.1s;
+}
+.piece.selected{
+border:3px solid #ff4d7a;
+transform:scale(1.02);
+box-shadow:0 0 10px #ff8fb1;
+}
+
+/* Полоса голода */
+#hungerBar{
+width:200px;height:20px;
+background:#eee;border-radius:10px;margin:10px auto;
+overflow:hidden;
+}
+#hunger{
+height:100%;width:0%;
+background:#ff8fb1;
+transition:0.5s;
+}
+
+/* Мытьё с пузырьками */
+#washCanvas{
+width:280px;
+height:350px;
+border-radius:20px;
+box-shadow:0 4px 10px rgba(0,0,0,0.1);
+cursor:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="white" stroke="%23ff8fb1" stroke-width="2"/></svg>') 12 12, auto;
+}
+#washProgress{
+width:200px;
+height:10px;
+background:#ddd;
+border-radius:5px;
+margin:10px auto;
+overflow:hidden;
+}
+#washProgressFill{
+height:100%;
+width:0%;
+background:#6fc2b0;
+transition:0.2s;
+}
+
+/* Бег с прогрессом */
+#level5{
+height:400px;
+position: relative;
+}
+#runCat{
+position: absolute;
+width:120px;
+cursor:pointer;
+transition:left 0.2s ease-out, top 0.2s ease-out;
+left:0;
+top:0;
+}
+#hitProgressBar{
+width:200px;
+height:20px;
+background:#eee;
+border-radius:10px;
+margin:10px auto;
+overflow:hidden;
+}
+#hitProgress{
+height:100%;
+width:0%;
+background:#ffb347;
+transition:0.3s;
+}
+.hit-effect{
+position:absolute;
+pointer-events:none;
+font-size:24px;
+animation:hitFloat 0.8s forwards;
+z-index:300;
+}
+@keyframes hitFloat{
+0%{transform:scale(1); opacity:1;}
+100%{transform:scale(2) translateY(-50px); opacity:0;}
+}
+
+/* Экстра-уровень Flappy Мартин */
+#levelExtra {
+    text-align: center;
+}
+#flappyCanvas {
+    display: block;
+    margin: 20px auto;
+    width: 400px;
+    height: 600px;
+    border: 4px solid #ff8fb1;
+    border-radius: 20px;
+    background: #b0e0ff;
+    cursor: pointer;
+}
+#flappyScore {
+    font-size: 32px;
+    font-weight: bold;
+    color: #4a2b1b;
+    margin: 10px;
+}
+#flappyGameOver {
+    font-size: 24px;
+    color: #b34180;
+    margin: 10px;
+}
+
+/* Сердечки (бесконечные) */
+.heart{
+position:fixed;
+color:#ff6fa5;
+animation:float 4s linear infinite;
+pointer-events:none;
+z-index:100;
+}
+@keyframes float{
+0%{transform:translateY(0);opacity:1}
+100%{transform:translateY(-600px);opacity:0}
+}
+
+#finalText{
+font-size:24px;
+font-weight:bold;
+color:#b34180;
+margin-top:20px;
+opacity:1;
+transition:2s;
+}
+</style>
+</head>
+<body>
+
+<audio id="music" src="music.mp3" loop></audio>
+
+<h2>День с Мартином 🐱💖</h2>
+
+<!-- Кнопка сброса игры -->
+<button onclick="resetGame()" style="background:#aaa; position:sticky; top:10px; z-index:200;">⟲ Начать сначала</button>
+
+<!-- УРОВЕНЬ 1 ПАЗЛ -->
+<div id="level1" class="level active">
+<h3>Собери Мартина</h3>
+<div id="puzzle"></div>
+<p id="puzzleText"></p>
+</div>
+
+<!-- УРОВЕНЬ 2 ЕДА -->
+<div id="level2" class="level">
+<img src="martin2.jpg" alt="Мартин"><br>
+<div id="hungerBar"><div id="hunger"></div></div>
+<button onclick="feed(20, '🐟')">🐟 Рыбка</button>
+<button onclick="feed(20, '🐭')">🐭 Мышка</button>
+<button onclick="feed(0, '🥕')">🥕 Морковка</button>
+<button onclick="feed(0, '🍗')">🍗 Курица</button>
+<button onclick="feed(0, '🧀')">🧀 Сыр</button>
+<button onclick="feed(0, '🥩')">🥩 Мясо</button>
+<p id="feedText"></p>
+</div>
+
+<!-- УРОВЕНЬ 3 МЫТЬ (пузырьки) -->
+<div id="level3" class="level">
+<h3>Помой Мартина 🧼 (лопай пузырьки)</h3>
+<canvas id="washCanvas" width="280" height="350"></canvas>
+<div id="washProgress"><div id="washProgressFill"></div></div>
+<p id="washText"></p>
+</div>
+
+<!-- УРОВЕНЬ 4 ПОИСК (правильный ответ: Ванная) -->
+<div id="level4" class="level">
+<img src="martin4.jpg" alt="Мартин"><br>
+<button onclick="wrongHide()">Коробка</button>
+<button onclick="wrongHide()">Шкаф</button>
+<button onclick="nextLevel(5)">Ванная</button>
+<button onclick="wrongHide()">Под кровать</button>
+<button onclick="wrongHide()">Балкон</button>
+<button onclick="wrongHide()">Плед</button>
+<p id="hideText"></p>
+</div>
+
+<!-- УРОВЕНЬ 5 БЕГ (с прогрессом) -->
+<div id="level5" class="level">
+<h3>Поймай Мартина 😼</h3>
+<div id="hitProgressBar"><div id="hitProgress"></div></div>
+<img id="runCat" src="martin5.png" alt="Мартин">
+</div>
+
+<!-- ФИНАЛ -->
+<div id="level6" class="level">
+<img src="martin1.jpg" alt="Мартин"><br><br>
+<div id="finalText">Теперь я навсегда тут с тобой</div>
+<br>
+<button onclick="startExtraLevel()">🎮 Экстра уровень: Flappy Мартин</button>
+</div>
+
+<!-- ЭКСТРА УРОВЕНЬ: FLAPPY МАРТИН (исправленный) -->
+<div id="levelExtra" class="level">
+    <h2>Flappy Мартин</h2>
+    <canvas id="flappyCanvas" width="400" height="600"></canvas>
+    <div id="flappyScore">0</div>
+    <div id="flappyGameOver"></div>
+    <button onclick="restartFlappy()">🔄 Заново</button>
+    <button onclick="backToFinal()">💖 В финал</button>
+    <button onclick="backToFinal()">❌ Завершить</button>
+</div>
+
+<script>
+let music=document.getElementById("music");
+document.body.addEventListener("click",()=>{
+  music.play().catch(()=>{});
+}, {once:true});
+
+let heartsInterval = null; // для бесконечных сердечек
+
+/* ========== ОБЩИЙ СБРОС ========== */
+function resetGame(){
+  // Сброс пазла
+  initPuzzle();
+  // Сброс еды
+  hunger=0;
+  document.getElementById("hunger").style.width='0%';
+  document.getElementById("feedText").innerHTML='';
+  // Сброс мытья
+  resetWash();
+  document.getElementById("washText").innerHTML='';
+  document.getElementById("washProgressFill").style.width='0%';
+  // Сброс поиска
+  document.getElementById("hideText").innerHTML='';
+  // Сброс бега
+  hits=0;
+  document.getElementById("hitProgress").style.width='0%';
+  if (moveInterval) clearInterval(moveInterval);
+  moveInterval = null;
+  moveSpeed = 1000;
+  // Остановка бесконечных сердечек
+  if (heartsInterval) {
+    clearInterval(heartsInterval);
+    heartsInterval = null;
+  }
+  // Остановка flappy, если вдруг активен
+  stopFlappy();
+  // Переход на первый уровень
+  nextLevel(1);
+}
+
+/* ========== ПАЗЛ (кликовый режим) ========== */
+let puzzle=document.getElementById("puzzle");
+let correctOrder=[];
+let puzzleSolved=false;
+let selectedPiece=null;
+
+function shuffleArray(arr){
+  for(let i=arr.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [arr[i],arr[j]]=[arr[j],arr[i]];
+  }
+  return arr;
+}
+
+function initPuzzle(){
+  puzzle.innerHTML='';
+  correctOrder=shuffleArray([0,1,2,3,4,5,6,7]);
+  for(let i=0;i<8;i++){
+    let div=document.createElement("div");
+    div.className="piece";
+    div.style.backgroundImage="url('martin1.jpg')";
+    div.style.backgroundPosition=`-${(correctOrder[i]%2)*140}px -${Math.floor(correctOrder[i]/2)*70}px`;
+    div.dataset.index=i;
+    div.dataset.piece=correctOrder[i];
+    div.addEventListener("click", pieceClick);
+    puzzle.appendChild(div);
+  }
+  document.getElementById("puzzleText").innerHTML='';
+  puzzleSolved=false;
+  selectedPiece=null;
+}
+
+function pieceClick(e){
+  let currentPiece = e.currentTarget;
+  if (!selectedPiece) {
+    if (selectedPiece) selectedPiece.classList.remove("selected");
+    selectedPiece = currentPiece;
+    selectedPiece.classList.add("selected");
+  } else if (selectedPiece === currentPiece) {
+    selectedPiece.classList.remove("selected");
+    selectedPiece = null;
+  } else {
+    swapPieces(selectedPiece, currentPiece);
+    selectedPiece.classList.remove("selected");
+    selectedPiece = null;
+  }
+}
+
+function swapPieces(pieceA, pieceB){
+  let pieceAVal = pieceA.dataset.piece;
+  let pieceBVal = pieceB.dataset.piece;
+  pieceA.dataset.piece = pieceBVal;
+  pieceB.dataset.piece = pieceAVal;
+
+  let bgA = pieceA.style.backgroundPosition;
+  let bgB = pieceB.style.backgroundPosition;
+  pieceA.style.backgroundPosition = bgB;
+  pieceB.style.backgroundPosition = bgA;
+
+  let allCorrect = true;
+  document.querySelectorAll(".piece").forEach(piece => {
+    if (piece.dataset.index !== piece.dataset.piece) allCorrect = false;
+  });
+  if (allCorrect && !puzzleSolved) {
+    puzzleSolved = true;
+    document.getElementById("puzzleText").innerHTML = "Ты видишь его даже по частям 🐱💖";
+    setTimeout(() => nextLevel(2), 2000);
+  }
+}
+
+initPuzzle();
+
+/* ========== УРОВЕНЬ 2: ЕДА ========== */
+let hunger=0;
+function feed(amount, emoji){
+  if(amount===0){
+    document.getElementById("feedText").innerHTML="Мартину нужно что-то другое… 🐱";
+    return;
+  }
+  hunger=Math.min(100, hunger+amount);
+  document.getElementById("hunger").style.width=hunger+"%";
+  if(hunger>=100){
+    document.getElementById("feedText").innerHTML="Сытый Мартин — счастливый Мартин 😼";
+    setTimeout(()=>nextLevel(3),2000);
+  } else {
+    document.getElementById("feedText").innerHTML=`Ммм, ${emoji}! +${amount}%`;
+  }
+}
+
+/* ========== УРОВЕНЬ 3: МЫТЬЁ С ПУЗЫРЬКАМИ ========== */
+let canvas = document.getElementById("washCanvas");
+let ctx = canvas.getContext("2d");
+let img = new Image();
+img.src = "martin3.jpg";
+
+const BUBBLE_COUNT = 500;
+const WASH_REQUIRED = BUBBLE_COUNT;
+
+let bubbles = [];
+let cleaned = 0;
+let cleaningActive = true;
+
+function initBubbles() {
+  bubbles = [];
+  for (let i = 0; i < BUBBLE_COUNT; i++) {
+    bubbles.push({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      radius: 3 + Math.random() * 8,
+      popped: false
+    });
+  }
+}
+
+function drawBubbles() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(img, 0, 0, 280, 350);
+  bubbles.forEach(b => {
+    if (!b.popped) {
+      ctx.beginPath();
+      ctx.arc(b.x, b.y, b.radius, 0, 2 * Math.PI);
+      ctx.fillStyle = "rgba(255, 255, 255, 0.7)";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(200, 230, 255, 0.8)";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    }
+  });
+}
+
+function resetWash() {
+  initBubbles();
+  drawBubbles();
+  cleaned = 0;
+  cleaningActive = true;
+  updateWashProgress();
+  document.getElementById("washText").innerHTML = '';
+}
+
+function updateWashProgress() {
+  let percent = Math.min(100, Math.floor(cleaned / WASH_REQUIRED * 100));
+  document.getElementById("washProgressFill").style.width = percent + "%";
+}
+
+function popBubblesAt(x, y) {
+  let poppedCount = 0;
+  bubbles.forEach(b => {
+    if (!b.popped) {
+      let dx = x - b.x;
+      let dy = y - b.y;
+      let dist = Math.sqrt(dx*dx + dy*dy);
+      if (dist < 30) {
+        b.popped = true;
+        poppedCount++;
+      }
+    }
+  });
+  return poppedCount;
+}
+
+canvas.addEventListener("mousemove", function(e) {
+  if (!cleaningActive) return;
+  const rect = canvas.getBoundingClientRect();
+  const scaleX = canvas.width / rect.width;
+  const scaleY = canvas.height / rect.height;
+  let x = (e.clientX - rect.left) * scaleX;
+  let y = (e.clientY - rect.top) * scaleY;
+
+  let popped = popBubblesAt(x, y);
+  if (popped > 0) {
+    cleaned += popped;
+    drawBubbles();
+    updateWashProgress();
+  }
+
+  if (cleaned >= WASH_REQUIRED) {
+    cleaningActive = false;
+    document.getElementById("washText").innerHTML = "Все пузырьки лопнули! Теперь он чистый 🧼💖";
+    setTimeout(() => nextLevel(4), 2000);
+  }
+});
+
+img.onload = resetWash;
+
+/* ========== УРОВЕНЬ 4: ПОИСК ========== */
+function wrongHide(){
+  document.getElementById("hideText").innerHTML="Он хитрее 😼";
+}
+
+/* ========== УРОВЕНЬ 5: БЕГ С ПРОГРЕССОМ ========== */
+let runCat = document.getElementById("runCat");
+let hits = 0;
+const MAX_HITS = 5;
+let level5 = document.getElementById("level5");
+let moveInterval = null;
+let moveSpeed = 1000;
+
+function updateHitProgress() {
+  let percent = (hits / MAX_HITS) * 100;
+  document.getElementById("hitProgress").style.width = percent + "%";
+}
+
+function moveCat() {
+  let container = level5.getBoundingClientRect();
+  let maxLeft = (container.width || 300) - 120;
+  let maxTop = (container.height || 300) - 120;
+  if (maxLeft < 0) maxLeft = 100;
+  if (maxTop < 0) maxTop = 100;
+  let left = Math.random() * maxLeft;
+  let top = Math.random() * maxTop;
+  runCat.style.left = left + 'px';
+  runCat.style.top = top + 'px';
+}
+
+function startMoving() {
+  if (moveInterval) clearInterval(moveInterval);
+  moveInterval = setInterval(moveCat, moveSpeed);
+}
+
+function showHitEffect(x, y) {
+  let heart = document.createElement("div");
+  heart.className = "hit-effect";
+  heart.innerHTML = "💖";
+  heart.style.left = (x - 20) + "px";
+  heart.style.top = (y - 30) + "px";
+  document.body.appendChild(heart);
+  setTimeout(() => heart.remove(), 800);
+}
+
+runCat.addEventListener("click", (e) => {
+  if (hits >= MAX_HITS) return;
+
+  hits++;
+  updateHitProgress();
+  showHitEffect(e.clientX, e.clientY);
+
+  if (hits >= MAX_HITS) {
+    if (moveInterval) clearInterval(moveInterval);
+    nextLevel(6);
+    return;
+  }
+
+  moveSpeed = Math.max(200, moveSpeed - 100);
+  if (moveInterval) {
+    clearInterval(moveInterval);
+    moveInterval = setInterval(moveCat, moveSpeed);
+  }
+  moveCat();
+});
+
+/* ========== БЕСКОНЕЧНЫЕ СЕРДЕЧКИ ========== */
+function startForeverHearts() {
+  if (heartsInterval) clearInterval(heartsInterval);
+  heartsInterval = setInterval(() => {
+    let heart = document.createElement("div");
+    heart.className = "heart";
+    heart.innerHTML = "💖";
+    heart.style.left = Math.random() * 100 + "%";
+    heart.style.top = "100%";
+    heart.style.fontSize = (Math.random() * 20 + 10) + "px";
+    heart.style.animationDuration = (3 + Math.random() * 3) + "s";
+    document.body.appendChild(heart);
+    setTimeout(() => heart.remove(), 6000);
+  }, 200);
+}
+
+/* ========== ПЕРЕХОД МЕЖДУ УРОВНЯМИ ========== */
+function nextLevel(num){
+  document.querySelectorAll(".level").forEach(l=>l.classList.remove("active"));
+  let next=document.getElementById("level"+num);
+  if(next) next.classList.add("active");
+  
+  if(num===2) { 
+    hunger=0; 
+    document.getElementById("hunger").style.width='0%';
+    document.getElementById("feedText").innerHTML = '';
+  }
+  if(num===3) { 
+    resetWash();
+    document.getElementById("washText").innerHTML = '';
+  }
+  if(num===4) {
+    document.getElementById("hideText").innerHTML = '';
+  }
+  if(num===5) { 
+    hits = 0;
+    updateHitProgress();
+    moveSpeed = 1000;
+    startMoving();
+  }
+  if(num===6) {
+    if (moveInterval) clearInterval(moveInterval);
+    startForeverHearts();
+  }
+}
+
+/* ========== ЭКСТРА УРОВЕНЬ: FLAPPY MARTIN (исправленный) ========== */
+let flappyActive = false;
+let flappyCtx, flappyCanvas;
+let flappyAnimationId = null;
+let flappyGameOver = false;
+let flappyScore = 0;
+let flappyBirdImg = new Image();
+flappyBirdImg.src = 'martin5.png'; // ЗАМЕНА С .jpg НА .png
+
+// Параметры игры
+const FLAPPY_WIDTH = 400;
+const FLAPPY_HEIGHT = 600;
+const BIRD_SIZE = 40;
+const GRAVITY = 0.2;
+const JUMP_FORCE = -5;
+const PIPE_WIDTH = 60;
+const PIPE_GAP = 200;
+const PIPE_SPEED = 2;
+
+let bird = { x: 100, y: FLAPPY_HEIGHT / 2, vy: 0 };
+let pipes = [];
+let frame = 0;
+
+function initFlappy() {
+    console.log('initFlappy');
+    flappyCanvas = document.getElementById('flappyCanvas');
+    if (!flappyCanvas) {
+        console.error('Canvas не найден');
+        return;
+    }
+    flappyCtx = flappyCanvas.getContext('2d');
+
+    // Сброс состояния
+    bird = { x: 100, y: FLAPPY_HEIGHT / 2, vy: 0 };
+    pipes = [];
+    frame = 0;
+    flappyScore = 0;
+    flappyGameOver = false;
+
+    // Обновляем счёт на странице
+    const scoreEl = document.getElementById('flappyScore');
+    if (scoreEl) scoreEl.innerText = '0';
+    const gameOverEl = document.getElementById('flappyGameOver');
+    if (gameOverEl) gameOverEl.innerText = '';
+
+    // Удаляем старые обработчики, чтобы не дублировать
+    document.removeEventListener('keydown', flappyHandleKey);
+    document.addEventListener('keydown', flappyHandleKey);
+    flappyCanvas.removeEventListener('click', flappyHandleClick);
+    flappyCanvas.addEventListener('click', flappyHandleClick);
+}
+
+function flappyHandleKey(e) {
+    if (e.code === 'Space' && flappyActive && !flappyGameOver) {
+        e.preventDefault(); // чтобы страница не прокручивалась
+        bird.vy = JUMP_FORCE;
+    }
+}
+
+function flappyHandleClick() {
+    if (flappyActive && !flappyGameOver) {
+        bird.vy = JUMP_FORCE;
+    }
+}
+
+function updateFlappy() {
+    if (flappyGameOver || !flappyActive) return;
+
+    // Гравитация
+    bird.vy += GRAVITY;
+    bird.y += bird.vy;
+
+    // Появление новых труб (каждые 120 кадров)
+    if (frame % 120 === 0) {
+        let gapY = Math.random() * (FLAPPY_HEIGHT - PIPE_GAP - 100) + 50;
+        pipes.push({
+            x: FLAPPY_WIDTH,
+            gapY: gapY,
+            passed: false
+        });
+    }
+
+    // Движение труб влево
+    for (let i = pipes.length - 1; i >= 0; i--) {
+        pipes[i].x -= PIPE_SPEED;
+        if (pipes[i].x + PIPE_WIDTH < 0) {
+            pipes.splice(i, 1);
+        }
+    }
+
+    // Столкновение с границами экрана
+    if (bird.y <= 0 || bird.y + BIRD_SIZE >= FLAPPY_HEIGHT) {
+        gameOverFlappy();
+    }
+
+    // Столкновение с трубами
+    for (let p of pipes) {
+        if (bird.x + BIRD_SIZE > p.x && bird.x < p.x + PIPE_WIDTH) {
+            if (bird.y < p.gapY || bird.y + BIRD_SIZE > p.gapY + PIPE_GAP) {
+                gameOverFlappy();
+            }
+        }
+        // Подсчёт очков (когда птица пролетела трубу)
+        if (!p.passed && bird.x > p.x + PIPE_WIDTH) {
+            p.passed = true;
+            flappyScore++;
+            const scoreEl = document.getElementById('flappyScore');
+            if (scoreEl) scoreEl.innerText = flappyScore;
+        }
+    }
+
+    frame++;
+}
+
+function drawFlappy() {
+    if (!flappyCtx) return;
+    flappyCtx.clearRect(0, 0, FLAPPY_WIDTH, FLAPPY_HEIGHT);
+
+    // Небо
+    flappyCtx.fillStyle = '#b0e0ff';
+    flappyCtx.fillRect(0, 0, FLAPPY_WIDTH, FLAPPY_HEIGHT);
+
+    // Трубы
+    flappyCtx.fillStyle = '#228B22';
+    pipes.forEach(p => {
+        flappyCtx.fillRect(p.x, 0, PIPE_WIDTH, p.gapY);
+        flappyCtx.fillRect(p.x, p.gapY + PIPE_GAP, PIPE_WIDTH, FLAPPY_HEIGHT - (p.gapY + PIPE_GAP));
+    });
+
+    // Птичка (лицо Мартина)
+    if (flappyBirdImg.complete && flappyBirdImg.naturalHeight > 0) {
+        flappyCtx.drawImage(flappyBirdImg, bird.x, bird.y, BIRD_SIZE, BIRD_SIZE);
+    } else {
+        // Заглушка, если картинка не загрузилась
+        flappyCtx.fillStyle = '#ff8fb1';
+        flappyCtx.fillRect(bird.x, bird.y, BIRD_SIZE, BIRD_SIZE);
+        flappyCtx.strokeStyle = '#ff4d7a';
+        flappyCtx.lineWidth = 2;
+        flappyCtx.strokeRect(bird.x, bird.y, BIRD_SIZE, BIRD_SIZE);
+    }
+}
+
+function gameOverFlappy() {
+    flappyGameOver = true;
+    const gameOverEl = document.getElementById('flappyGameOver');
+    if (gameOverEl) gameOverEl.innerText = '💔 Игра окончена';
+}
+
+function flappyLoop() {
+    if (!flappyActive) return;
+    updateFlappy();
+    drawFlappy();
+    flappyAnimationId = requestAnimationFrame(flappyLoop);
+}
+
+function stopFlappy() {
+    if (flappyAnimationId) {
+        cancelAnimationFrame(flappyAnimationId);
+        flappyAnimationId = null;
+    }
+    document.removeEventListener('keydown', flappyHandleKey);
+    if (flappyCanvas) {
+        flappyCanvas.removeEventListener('click', flappyHandleClick);
+    }
+    flappyActive = false;
+}
+
+function startExtraLevel() {
+    console.log('startExtraLevel');
+    stopFlappy(); // остановить предыдущую сессию, если была
+    // Переключаем видимый уровень
+    document.querySelectorAll(".level").forEach(l => l.classList.remove("active"));
+    document.getElementById("levelExtra").classList.add("active");
+    flappyActive = true;
+    initFlappy();
+    flappyLoop();
+}
+
+function restartFlappy() {
+    console.log('restartFlappy');
+    stopFlappy();
+    flappyActive = true;
+    initFlappy();
+    flappyLoop();
+}
+
+function backToFinal() {
+    stopFlappy();
+    nextLevel(6); // переход в финал
+}
+</script>
+</body>
+</html>
